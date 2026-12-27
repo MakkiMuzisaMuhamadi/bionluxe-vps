@@ -1,3 +1,4 @@
+import logging
 import re
 from decimal import Decimal
 from difflib import SequenceMatcher
@@ -6,7 +7,7 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import authenticate, login as auth_login, logout
 from django.contrib.auth.decorators import login_required
-from django.core.mail import EmailMultiAlternatives
+from django.core.mail import EmailMultiAlternatives, get_connection
 from django.db.models import Q, Case, When, Value, IntegerField
 from django.http import JsonResponse
 from django.shortcuts import redirect, render, get_object_or_404
@@ -28,6 +29,8 @@ from mainApp.models import (
     BuyNow2,
     WishlistItem,
 )
+
+logger = logging.getLogger(__name__)
 
 
 def superuser_required(view_func):
@@ -555,6 +558,27 @@ def delete_item(request, item_id):
 # =========================
 # CHECKOUT ORDER
 # =========================
+def _send_order_email(subject, template, context):
+    """Tell the shop about an order that is already saved.
+
+    A mail problem is logged and must never show the customer an error,
+    because they would think the order failed and send it again.
+    """
+    try:
+        html_content = render_to_string(template, context)
+        email = EmailMultiAlternatives(
+            subject,
+            strip_tags(html_content),
+            settings.DEFAULT_FROM_EMAIL,
+            ["bionluxebusiness@gmail.com"],
+            connection=get_connection(timeout=10),
+        )
+        email.attach_alternative(html_content, "text/html")
+        email.send()
+    except Exception:
+        logger.exception("Order saved, but the notification email failed: %s", subject)
+
+
 def place_order(request):
     if request.method != "POST":
         return redirect("checkout")
@@ -608,16 +632,7 @@ def place_order(request):
     cart_items.delete()
     request.session["cart_items_count"] = 0
 
-    html_content = render_to_string("order_email_template.html", {"order": order})
-    text_content = strip_tags(html_content)
-
-    subject = "New Order Created"
-    from_email = settings.DEFAULT_FROM_EMAIL
-    recipient_list = ["bionluxebusiness@gmail.com"]
-
-    email = EmailMultiAlternatives(subject, text_content, from_email, recipient_list)
-    email.attach_alternative(html_content, "text/html")
-    email.send()
+    _send_order_email("New Order Created", "order_email_template.html", {"order": order})
 
     messages.success(request, "Your Order has been received, We shall contact you soon")
     return redirect("index")
@@ -661,19 +676,10 @@ def buy_now(request):
         selected_colors=selected_colors or None,
     )
 
-    html_content = render_to_string("buy_now_email_template.html", {
+    _send_order_email("New Order Created (Buy Now)", "buy_now_email_template.html", {
         "order2": order2,
         "product": product,
     })
-    text_content = strip_tags(html_content)
-
-    subject = "New Order Created (Buy Now)"
-    from_email = settings.DEFAULT_FROM_EMAIL
-    recipient_list = ["bionluxebusiness@gmail.com"]
-
-    email = EmailMultiAlternatives(subject, text_content, from_email, recipient_list)
-    email.attach_alternative(html_content, "text/html")
-    email.send()
 
     messages.success(request, "Your Order has been received, We shall contact you soon")
     return redirect("index")
