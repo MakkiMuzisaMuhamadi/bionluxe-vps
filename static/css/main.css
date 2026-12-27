@@ -3193,6 +3193,7 @@ button {
 /* =========================
    CART DRAWER
 ========================= */
+html:has(body.cart-drawer-open),
 body.cart-drawer-open {
     overflow: hidden;
 }
@@ -3219,6 +3220,8 @@ body.cart-drawer-open {
     width: 420px;
     max-width: calc(100vw - 20px);
     height: 100vh;
+    /* The visible height on phones, without the browser address bar */
+    height: 100dvh;
     background: #fff;
     box-shadow: -8px 0 35px rgba(0, 0, 0, 0.14);
     transform: translateX(100%);
@@ -3285,8 +3288,12 @@ body.cart-drawer-open {
 }
 
 .cart-drawer-body {
-    flex: 1;
+    flex: 1 1 auto;
+    min-height: 0;
     overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
     padding: 0 18px 18px;
 }
 
@@ -3420,6 +3427,11 @@ body.cart-drawer-open {
     display: inline-block;
 }
 
+.cart-drawer-header,
+.cart-drawer-footer {
+    flex-shrink: 0;
+}
+
 .cart-drawer-footer {
     border-top: 1px solid #eee8df;
     padding: 16px 18px 18px;
@@ -3501,8 +3513,21 @@ body.cart-drawer-open {
         margin-top: 4px;
     }
 
-    .cart-drawer-footer-actions {
-        grid-template-columns: 1fr;
+    /* Keep the top and bottom small so the item list gets the space */
+    .cart-drawer-header {
+        padding: 10px 16px;
+    }
+
+    .cart-drawer-footer {
+        padding: 10px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .cart-drawer-summary {
+        margin-bottom: 8px;
+    }
+
+    .cart-drawer-summary-row {
+        margin-bottom: 4px;
     }
 }
 

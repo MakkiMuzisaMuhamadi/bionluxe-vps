@@ -68,7 +68,7 @@
 
     <link rel="icon" type="image/png" href="{% static 'images/logo.png' %}">
     <link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
-    <link rel="stylesheet" href="{% static 'css/main.css' %}">
+    <link rel="stylesheet" href="{% static 'css/main.css' %}?v=20261227">
     <link rel="stylesheet" href="{% static 'css/responsive.css' %}">
     <link rel="stylesheet" href="{% static 'css/jquery.mCustomScrollbar.min.css' %}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
@@ -207,7 +207,7 @@
     <script src="{% static 'js/bootstrap.bundle.min.js' %}"></script>
     <script src="{% static 'js/plugin.js' %}"></script>
     <script src="{% static 'js/jquery.mCustomScrollbar.concat.min.js' %}"></script>
-    <script src="{% static 'js/custom.js' %}"></script>
+    <script src="{% static 'js/custom.js' %}?v=20261227"></script>
 
     <script>
         function openNav() {
@@ -291,11 +291,18 @@ document.addEventListener("DOMContentLoaded", function () {
                         throw new Error(data.message || "Cart action failed.");
                     }
 
+                    // Stay at the same place in the list after a quantity change
+                    const oldBody = cartDrawerContent.querySelector(".cart-drawer-body");
+                    const scrollTop = oldBody ? oldBody.scrollTop : 0;
+
                     if (data.drawer_html) {
                         cartDrawerContent.innerHTML = data.drawer_html;
                     } else if (data.html) {
                         cartDrawerContent.innerHTML = data.html;
                     }
+
+                    const newBody = cartDrawerContent.querySelector(".cart-drawer-body");
+                    if (newBody) newBody.scrollTop = scrollTop;
 
                     if (typeof data.count !== "undefined") {
                         setCartCount(data.count);
