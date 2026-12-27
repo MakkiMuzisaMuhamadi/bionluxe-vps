@@ -356,7 +356,14 @@ def add_to_cart(request, product_id):
         .get(pk=product_id)
     )
 
+    # Without JavaScript the browser opens this response as a page, so send it to
+    # a real page instead of returning JSON.
+    is_ajax = request.headers.get("X-Requested-With") == "XMLHttpRequest"
+
     if product.is_out_of_stock:
+        if not is_ajax:
+            return redirect("product_detail", product_id=product.id)
+
         return JsonResponse({
             "message": "This product is currently out of stock and cannot be added to cart",
             "status": "error",
@@ -368,6 +375,9 @@ def add_to_cart(request, product_id):
     )
 
     if selected_colors is None:
+        if not is_ajax:
+            return redirect("product_detail", product_id=product.id)
+
         return JsonResponse({
             "message": "Please select at least one product color first",
             "status": "error",
@@ -384,6 +394,9 @@ def add_to_cart(request, product_id):
     if not created:
         cart_item.quantity += 1
         cart_item.save()
+
+    if not is_ajax:
+        return redirect("cart")
 
     cart_data = _build_cart_data(request)
     html = render_to_string("partials/cart_drawer_content.html", cart_data, request=request)

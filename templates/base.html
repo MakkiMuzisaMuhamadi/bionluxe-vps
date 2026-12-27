@@ -6,6 +6,66 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}BionLuxe{% endblock %}</title>
 
+    <script>
+    // Registered in <head> so that a click made while the page is still loading
+    // is handled here too, instead of opening the raw JSON response.
+    document.addEventListener("submit", function (e) {
+        const form = e.target.closest(".ajax-add-to-cart-form");
+        if (!form) return;
+
+        e.preventDefault();
+
+        const submitBtn = form.querySelector("button[type='submit']");
+        const tokenInput = form.querySelector('input[name="csrfmiddlewaretoken"]');
+
+        function setLoading(loading) {
+            if (!submitBtn) return;
+            submitBtn.disabled = loading;
+            submitBtn.classList.toggle("loading", loading);
+        }
+
+        function whenPageReady(callback) {
+            if (window.showCartDrawer) {
+                callback();
+            } else {
+                document.addEventListener("DOMContentLoaded", function () {
+                    setTimeout(callback, 0);
+                });
+            }
+        }
+
+        const body = new FormData(form);
+        setLoading(true);
+
+        fetch(form.getAttribute("action"), {
+            method: "POST",
+            headers: {
+                "X-Requested-With": "XMLHttpRequest",
+                "X-CSRFToken": tokenInput ? tokenInput.value : "",
+            },
+            body: body
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.status !== "success") {
+                setLoading(false);
+                alert(data.message || "Failed to add product to cart.");
+                return;
+            }
+
+            whenPageReady(function () {
+                setLoading(false);
+                window.showCartDrawer(data);
+            });
+        })
+        .catch(err => {
+            setLoading(false);
+            console.error("Add to cart failed:", err);
+            alert("Failed to add product to cart. Please try again.");
+        });
+    });
+    </script>
+
     <link rel="icon" type="image/png" href="{% static 'images/logo.png' %}">
     <link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
     <link rel="stylesheet" href="{% static 'css/main.css' %}">
@@ -269,50 +329,13 @@ document.addEventListener("DOMContentLoaded", function () {
         .catch(err => console.error("Failed to load cart drawer:", err));
     }
 
-    document.addEventListener("submit", function (e) {
-        const form = e.target.closest(".ajax-add-to-cart-form");
-        if (!form) return;
-
-        e.preventDefault();
-
-        const submitBtn = form.querySelector("button[type='submit']");
-        if (submitBtn) {
-            submitBtn.disabled = true;
-            submitBtn.classList.add("loading");
-        }
-
-        fetch(form.getAttribute("action"), {
-            method: "POST",
-            headers: {
-                "X-Requested-With": "XMLHttpRequest",
-                "X-CSRFToken": getCSRFToken(form),
-            },
-            body: new FormData(form)
-        })
-        .then(res => res.json())
-        .then(data => {
-            if (submitBtn) {
-                submitBtn.disabled = false;
-                submitBtn.classList.remove("loading");
-            }
-
-            if (data.status === "success") {
-                cartDrawerContent.innerHTML = data.html;
-                setCartCount(data.count);
-                attachDrawerEvents();
-                openCartDrawer();
-            } else {
-                alert(data.message || "Failed to add product to cart.");
-            }
-        })
-        .catch(err => {
-            if (submitBtn) {
-                submitBtn.disabled = false;
-                submitBtn.classList.remove("loading");
-            }
-            console.error("Add to cart failed:", err);
-        });
-    });
+    // Used by the add-to-cart handler in <head>.
+    window.showCartDrawer = function (data) {
+        cartDrawerContent.innerHTML = data.html;
+        setCartCount(data.count);
+        attachDrawerEvents();
+        openCartDrawer();
+    };
 
     if (headerCartButton) {
         headerCartButton.addEventListener("click", function (e) {

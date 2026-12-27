@@ -59,7 +59,7 @@
                                 {% if not item.product.is_out_of_stock %}
                                 <div class="dlx-card-btn-wrap">
                                     <div class="add-to-cart-btn">
-                                        <form action="{% url 'add_to_cart' item.product.id %}" method="post">
+                                        <form action="{% url 'add_to_cart' item.product.id %}" method="post" class="ajax-add-to-cart-form">
                                             {% csrf_token %}
                                             <button data-product-id="{{ item.product.id }}" type="submit" class="custom-toast success-toast dlx-cart-btn">
                                                 Add to cart
