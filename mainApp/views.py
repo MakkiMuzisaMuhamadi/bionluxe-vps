@@ -8,7 +8,7 @@ from django.contrib import messages
 from django.contrib.auth import authenticate, login as auth_login, logout
 from django.contrib.auth.decorators import login_required
 from django.core.mail import EmailMultiAlternatives, get_connection
-from django.db.models import Q, Case, When, Value, IntegerField
+from django.db.models import Case, Exists, IntegerField, OuterRef, Q, Value, When
 from django.http import JsonResponse
 from django.shortcuts import redirect, render, get_object_or_404
 from django.template.loader import render_to_string
@@ -70,6 +70,13 @@ def logout_view(request):
 # =========================
 # HOME / PRODUCT LISTING
 # =========================
+def _visible_categories():
+    """Categories with products. An empty one appears once it gets a product."""
+    return Categories.objects.filter(
+        Exists(Products.objects.filter(category=OuterRef("pk")))
+    )
+
+
 def _featured_products(flag_name, limit=10):
     return (
         Products.objects
@@ -81,7 +88,7 @@ def _featured_products(flag_name, limit=10):
 
 
 def index(request):
-    categories = Categories.objects.all()
+    categories = _visible_categories()
     brands = Brands.objects.all()
 
     newproducts = (
@@ -193,7 +200,7 @@ def product_section_list(request, section):
         "section_title": config["title"],
         "section_description": config["description"],
         "products": products,
-        "categories": Categories.objects.all(),
+        "categories": _visible_categories(),
         "brands": Brands.objects.all(),
     }
 
@@ -222,7 +229,7 @@ def details(request, product_id):
         "product": product,
         "product_images": product_images,
         "similar_products": similar_products,
-        "categories": Categories.objects.all(),
+        "categories": _visible_categories(),
         "brands": Brands.objects.all(),
     }
 
@@ -432,7 +439,7 @@ def cart(request):
             "subtotal": 0,
             "shipping": 0,
             "total_price": 0,
-            "categories": Categories.objects.all(),
+            "categories": _visible_categories(),
             "brands": Brands.objects.all(),
         })
 
@@ -443,7 +450,7 @@ def cart(request):
         "subtotal": cart_data["subtotal"],
         "shipping": cart_data["shipping"],
         "total_price": cart_data["total_price"],
-        "categories": Categories.objects.all(),
+        "categories": _visible_categories(),
         "brands": Brands.objects.all(),
     }
 
@@ -459,7 +466,7 @@ def checkout(request):
             "subtotal": 0,
             "shipping": 0,
             "total_price": 0,
-            "categories": Categories.objects.all(),
+            "categories": _visible_categories(),
             "brands": Brands.objects.all(),
         })
 
@@ -470,7 +477,7 @@ def checkout(request):
         "subtotal": cart_data["subtotal"],
         "shipping": cart_data["shipping"],
         "total_price": cart_data["total_price"],
-        "categories": Categories.objects.all(),
+        "categories": _visible_categories(),
         "brands": Brands.objects.all(),
     }
 
@@ -702,7 +709,7 @@ def category_products(request, category_id):
         "category": category,
         "category2": category,
         "products": products,
-        "categories": Categories.objects.all(),
+        "categories": _visible_categories(),
         "brands": Brands.objects.all(),
     }
 
@@ -722,7 +729,7 @@ def brand_products(request, brand_id):
     context = {
         "products": products,
         "brand": brand,
-        "categories": Categories.objects.all(),
+        "categories": _visible_categories(),
         "brands": Brands.objects.all(),
     }
 
@@ -730,7 +737,7 @@ def brand_products(request, brand_id):
 
 
 def search(request):
-    categories = Categories.objects.all()
+    categories = _visible_categories()
     brands = Brands.objects.all()
 
     popular_searches = [
@@ -810,7 +817,7 @@ def _score_product_match(product, normalized_query, tokens):
 def product_search(request):
     query = request.GET.get("q", "").strip()
 
-    categories = Categories.objects.all()
+    categories = _visible_categories()
     brands = Brands.objects.all()
 
     products = Products.objects.none()
@@ -987,7 +994,7 @@ def wishlist(request):
 
     context = {
         "wishlist_items": wishlist_items,
-        "categories": Categories.objects.all(),
+        "categories": _visible_categories(),
         "brands": Brands.objects.all(),
     }
 

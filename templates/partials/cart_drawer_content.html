@@ -1,4 +1,5 @@
 {% load humanize %}
+{% load shop %}
 
 <div class="cart-drawer-header">
     <div>
@@ -16,7 +17,7 @@
             {% for item in cart_items %}
             <div class="cart-drawer-item">
                 <a href="{% url 'product_detail' item.product.id %}" class="cart-drawer-item-image">
-                    <img src="{{ item.product.image.url }}" alt="{{ item.product.product_name }}">
+                    <img src="{{ item.product.image|thumb:160 }}" alt="{{ item.product.product_name }}">
                 </a>
 
                 <div class="cart-drawer-item-info">

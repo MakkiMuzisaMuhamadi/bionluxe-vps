@@ -1,4 +1,4 @@
-{% load humanize %}
+{% load humanize shop %}
 
 <div class="product_box dlx-product-card">
     {% if product.is_out_of_stock %}
@@ -8,7 +8,7 @@
     {% endif %}
 
     <a href="{% url 'product_detail' product.id %}" class="product_image_link dlx-product-image-wrap">
-        <img src="{{ product.image.url }}" class="image_1" alt="{{ product.product_name }}">
+        <img src="{{ product.image|thumb:480 }}" loading="lazy" class="image_1" alt="{{ product.product_name }}">
     </a>
 
     <div class="dlx-product-body">

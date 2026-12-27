@@ -1,6 +1,7 @@
 {% extends 'base.html' %}
 {% load static %}
 {% load humanize %}
+{% load shop %}
 {% block title %}BionLuxe | Luxury Beauty, Cosmetics & Pharmacy{% endblock %}
 
 {% block content %}
@@ -60,7 +61,7 @@
         <div class="carousel-inner">
             {% for banner in banners %}
             <div class="carousel-item {% if forloop.first %}active{% endif %}">
-                <div class="hero-slide" style="background-image: url('{{ banner.image.url }}');">
+                <div class="hero-slide" style="background-image: url('{{ banner.image|thumb:1600 }}');">
                     <div class="hero-overlay"></div>
                     <div class="container">
                         <div class="hero-content">
@@ -271,7 +272,7 @@
                 <div class="col-6 col-sm-4 col-md-3 col-lg-2">
                     <div class="category-or-brand-card brand-card">
                         <a href="{% url 'brand_products' brand.id %}" class="thumb">
-                            <img src="{{ brand.image.url }}" alt="{{ brand.name }}">
+                            <img src="{{ brand.image|thumb:320 }}" loading="lazy" alt="{{ brand.name }}">
                         </a>
                         <a href="{% url 'brand_products' brand.id %}" class="name">{{ brand.name }}</a>
                     </div>
@@ -293,7 +294,7 @@
         <div class="col-4 col-sm-4 col-lg-2">
             <div class="category-or-brand-card">
                 <a href="{% url 'category_products' category.id %}" class="thumb">
-                    <img src="{{ category.image.url }}" alt="{{ category.name }}">
+                    <img src="{{ category.image|thumb:320 }}" loading="lazy" alt="{{ category.name }}">
                 </a>
                 <a href="{% url 'category_products' category.id %}" class="name">{{ category.name }}</a>
             </div>

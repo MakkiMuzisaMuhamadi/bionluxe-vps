@@ -1,8 +1,14 @@
 {% extends 'base.html' %}
 {% load static %}
-{% load humanize %}
+{% load humanize shop %}
 
 {% block title %}{{ product.product_name }} | BionLuxe{% endblock %}
+
+{% block share_type %}product{% endblock %}
+{% block share_title %}{{ product.product_name }} - UGX {{ product.discounted_price|intcomma }}{% endblock %}
+{% block description %}{{ product.description|one_line|truncatechars:155 }}{% endblock %}
+{% block share_description %}{{ product.description|one_line|truncatechars:155 }}{% endblock %}
+{% block share_picture %}{% absolute_url product.image|share_image %}{% endblock %}
 
 {% block content %}
 
@@ -22,14 +28,14 @@
                         <div class="carousel-inner">
                             <div class="carousel-item active">
                                 <div class="lux-main-image-wrap">
-                                    <img class="lux-main-image" src="{{ product.image.url }}" alt="{{ product.product_name }}">
+                                    <img class="lux-main-image" src="{{ product.image|thumb:1000 }}" alt="{{ product.product_name }}">
                                 </div>
                             </div>
 
                             {% for image in product_images %}
                             <div class="carousel-item">
                                 <div class="lux-main-image-wrap">
-                                    <img class="lux-main-image" src="{{ image.image.url }}" alt="{{ product.product_name }}">
+                                    <img class="lux-main-image" loading="lazy" src="{{ image.image|thumb:1000 }}" alt="{{ product.product_name }}">
                                 </div>
                             </div>
                             {% endfor %}
@@ -45,12 +51,12 @@
 
                     <div class="lux-thumbnails">
                         <div class="lux-thumb-item active-thumb" data-target="#product-carousel" data-slide-to="0">
-                            <img src="{{ product.image.url }}" alt="{{ product.product_name }}">
+                            <img src="{{ product.image|thumb:160 }}" alt="{{ product.product_name }}">
                         </div>
 
                         {% for image in product_images %}
                         <div class="lux-thumb-item" data-target="#product-carousel" data-slide-to="{{ forloop.counter }}">
-                            <img src="{{ image.image.url }}" alt="{{ product.product_name }}">
+                            <img src="{{ image.image|thumb:160 }}" alt="{{ product.product_name }}">
                         </div>
                         {% endfor %}
                     </div>
@@ -127,17 +133,6 @@
                         <span class="lux-meta-pill">{{ product.brand.name }}</span>
                     </div>
 
-                    <div class="lux-rating-row">
-                        <div class="lux-rating-stars">
-                            <i class="fa-solid fa-star"></i>
-                            <i class="fa-solid fa-star"></i>
-                            <i class="fa-solid fa-star"></i>
-                            <i class="fa-solid fa-star-half-stroke"></i>
-                            <i class="fa-regular fa-star"></i>
-                        </div>
-                        <span class="lux-rating-text">Premium selection</span>
-                    </div>
-
                     {% if product.is_out_of_stock %}
                     <div class="alert alert-warning mt-3 mb-4">
                         <i class="fa-solid fa-circle-exclamation mr-2"></i>
@@ -194,12 +189,15 @@
                         </a>
                     </div>
 
+                    {% url 'product_detail' product.id as product_path %}
+                    {% absolute_url product_path as page_url %}
+                    {% absolute_url product.image|share_image as share_picture %}
                     <div class="lux-share-row">
                         <strong>Share:</strong>
-                        <a href="#"><i class="fa-brands fa-facebook-f"></i></a>
-                        <a href="#"><i class="fa-brands fa-twitter"></i></a>
-                        <a href="#"><i class="fa-brands fa-linkedin-in"></i></a>
-                        <a href="#"><i class="fa-brands fa-pinterest"></i></a>
+                        <a href="https://wa.me/?text={{ product.product_name|urlencode:'' }}%20{{ page_url|urlencode:'' }}" target="_blank" rel="noopener" aria-label="Share on WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>
+                        <a href="https://www.facebook.com/sharer/sharer.php?u={{ page_url|urlencode:'' }}" target="_blank" rel="noopener" aria-label="Share on Facebook"><i class="fa-brands fa-facebook-f"></i></a>
+                        <a href="https://twitter.com/intent/tweet?url={{ page_url|urlencode:'' }}&amp;text={{ product.product_name|urlencode:'' }}" target="_blank" rel="noopener" aria-label="Share on X"><i class="fa-brands fa-x-twitter"></i></a>
+                        <a href="https://www.pinterest.com/pin/create/button/?url={{ page_url|urlencode:'' }}&amp;media={{ share_picture|urlencode:'' }}&amp;description={{ product.product_name|urlencode:'' }}" target="_blank" rel="noopener" aria-label="Share on Pinterest"><i class="fa-brands fa-pinterest"></i></a>
                     </div>
                 </div>
             </div>

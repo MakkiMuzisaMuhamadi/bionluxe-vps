@@ -1,10 +1,21 @@
 {% load static %}
+{% load shop %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}BionLuxe{% endblock %}</title>
+    <meta name="description" content="{% block description %}Skincare, body care and perfume from brands like CeraVe, La Roche-Posay, The Ordinary and Anua. Order online in Uganda.{% endblock %}">
+
+    <!-- What WhatsApp, Facebook and others show when a link is shared -->
+    <meta property="og:site_name" content="BionLuxe">
+    <meta property="og:type" content="{% block share_type %}website{% endblock %}">
+    <meta property="og:title" content="{% block share_title %}BionLuxe | Luxury Beauty &amp; Cosmetics{% endblock %}">
+    <meta property="og:description" content="{% block share_description %}Skincare, body care and perfume from brands like CeraVe, La Roche-Posay, The Ordinary and Anua. Order online in Uganda.{% endblock %}">
+    <meta property="og:url" content="{% absolute_url request.path %}">
+    <meta property="og:image" content="{% block share_picture %}{% static 'images/share.jpg' as default_picture %}{% absolute_url default_picture %}{% endblock %}">
+    <meta name="twitter:card" content="summary_large_image">
 
     <script>
     // Registered in <head> so that a click made while the page is still loading

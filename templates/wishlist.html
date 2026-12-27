@@ -1,5 +1,6 @@
 {% extends 'base.html' %}
 {% load static %}
+{% load shop %}
 {% load humanize %}
 {% block title %}Luxe Beauty | Wishlist{% endblock %}
 
@@ -36,7 +37,7 @@
                             {% endif %}
 
                             <a href="{% url 'product_detail' item.product.id %}" class="product_image_link dlx-product-image-wrap">
-                                <img src="{{ item.product.image.url }}" class="image_1" alt="{{ item.product.product_name }}">
+                                <img src="{{ item.product.image|thumb:480 }}" class="image_1" alt="{{ item.product.product_name }}">
                             </a>
 
                             <div class="dlx-product-body">
