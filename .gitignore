@@ -13,3 +13,4 @@ db.sqlite3
 *.sql.zip
 .DS_Store
 cosmetics/settings.py
+
