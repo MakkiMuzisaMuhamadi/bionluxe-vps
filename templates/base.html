@@ -175,6 +175,7 @@
 
     {% block content %}{% endblock %}
 
+    {% block bottom_nav %}
     <div class="mobile-bottom-nav d-md-none">
         <a href="{% url 'index' %}">
             <span class="nav-icon"><i class="fa fa-home"></i></span>
@@ -202,6 +203,7 @@
             <span class="badge" id="mobile-cart-count-badge">{{ request.session.cart_items_count|default:0 }}</span>
         </a>
     </div>
+    {% endblock %}
 
     <div class="cart-drawer-overlay" id="cartDrawerOverlay"></div>
 
